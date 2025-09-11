@@ -1,9 +1,11 @@
 from sklearn import datasets
 from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classification_report
+from sklearn.cluster import KMeans
 import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Graph style settings
+sns.set_theme(style="darkgrid")
 
 # Load dataset
 iris = datasets.load_iris()
@@ -13,20 +15,16 @@ y = iris.target
 # Scale data
 X = StandardScaler().fit(X).transform(X)
 
-# Split data into train and test data
-X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)
+# Determine optimal number of clusters
+n_clusters_list = range(2, 8)
+wcss_list = []
+for n_clusters in n_clusters_list:
+    kmeans = KMeans(n_clusters=n_clusters, random_state=0)
+    kmeans.fit(X)
+    wcss_list.append(kmeans.inertia_)
 
-# Train model
-clf = LogisticRegression(random_state=0)
-clf.fit(X_train, y_train)
-
-# Classify test data using model
-y_pred = clf.predict(X_test)
-
-# Compute the confusion matrix
-disp = ConfusionMatrixDisplay(confusion_matrix=confusion_matrix(y_test, y_pred), display_labels=iris.target_names)
-disp.plot()
+plt.plot(n_clusters_list, wcss_list)
+plt.xlabel("number of clusters")
+plt.ylabel("within cluster sum of squares (WCSS)")
+plt.title("Plot of WCSS against number of clusters")
 plt.show()
-
-# Get the model classification metrics (will only show after the confusion matrix display window is closed)
-print(classification_report(y_test, y_pred, target_names=iris.target_names))
